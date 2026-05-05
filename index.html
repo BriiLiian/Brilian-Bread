@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brilian Bread - Fine Dining Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --gold: #C5A059;
+            --dark: #0C0C0C;
+            --light: #E5E1DA;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #1a1a1a;
+            color: var(--light);
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        .gold-border { border-color: var(--gold); }
+        .gold-text { color: var(--gold); }
+        .gold-bg { background-color: var(--gold); }
+        
+        .view-section { display: none; }
+        .view-section.active { display: block !important; }
+
+        .animate-fade {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(197, 160, 89, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: #0C0C0C; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); }
+    </style>
+</head>
+<body>
+
+<div id="app" class="max-w-md mx-auto bg-[#0C0C0C] min-h-screen shadow-2xl relative overflow-hidden select-none">
+    
+    <!-- LANDING VIEW -->
+    <section id="landing-view" class="view-section active min-h-screen flex flex-col items-center justify-center p-8 text-center">
+        <div class="w-20 h-20 border gold-border rotate-45 flex items-center justify-center mb-12 gold-glow">
+            <span class="text-3xl font-serif gold-text -rotate-45 font-bold">BB</span>
+        </div>
+        <h1 class="text-4xl font-serif tracking-[0.3em] text-[#E5E1DA] mb-4 uppercase">Brilian Bread</h1>
+        <p class="text-[10px] tracking-[0.6em] gold-text mb-12 uppercase font-light italic">Une Expérience Unique</p>
+        <button onclick="navigateTo('seat-view')" class="px-12 py-4 border gold-border gold-text hover:bg-[#C5A059] hover:text-black transition-all duration-700 tracking-[0.3em] text-[10px] font-bold">
+            MULAI RESERVASI
+        </button>
+    </section>
+
+    <!-- SEAT SELECTION VIEW -->
+    <section id="seat-view" class="view-section min-h-screen p-6 pb-32 animate-fade">
+        <header class="mb-10 mt-4 text-center">
+            <h2 class="text-2xl font-serif tracking-widest gold-text uppercase italic">Pilih Lokasi</h2>
+            <p class="text-[9px] text-gray-500 tracking-[0.2em] uppercase mt-2">Tentukan atmosfer makan Anda</p>
+        </header>
+        
+        <div id="suites-container" class="space-y-6">
+            <!-- Diisi oleh JS -->
+        </div>
+
+        <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-6 bg-gradient-to-t from-black to-transparent z-20">
+            <button id="confirm-seats-btn" disabled onclick="navigateTo('menu-view')" class="w-full py-5 tracking-[0.4em] text-[10px] font-bold bg-gray-900 text-gray-700 transition-all rounded-sm">
+                KONFIRMASI LOKASI
+            </button>
+        </div>
+    </section>
+
+    <!-- MENU VIEW -->
+    <section id="menu-view" class="view-section min-h-screen pb-32 animate-fade">
+        <div class="sticky top-0 z-30 bg-[#0C0C0C]/95 backdrop-blur-xl border-b border-white/5 px-6 py-6 flex justify-between items-center">
+            <button onclick="navigateTo('seat-view')" class="p-2"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+            <div class="text-center">
+                <h2 class="text-lg font-serif tracking-widest gold-text uppercase italic">Menu Du Jour</h2>
+            </div>
+            <button onclick="navigateTo('checkout-view')" class="relative p-2 border border-white/10 rounded-full">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 gold-bg text-black text-[8px] font-bold flex items-center justify-center rounded-full">0</span>
+            </button>
+        </div>
+
+        <div id="menu-container" class="p-6 space-y-12">
+            <!-- Diisi oleh JS -->
+        </div>
+
+        <div id="checkout-float-btn" class="hidden fixed bottom-8 left-6 right-6 z-40 max-w-[calc(448px-3rem)]">
+            <button onclick="navigateTo('checkout-view')" class="w-full gold-bg text-black py-5 px-8 flex justify-between items-center shadow-2xl rounded-sm transition-transform active:scale-95">
+                <span class="text-[10px] font-bold tracking-[0.3em]">REVIU PESANAN (<span id="cart-count">0</span>)</span>
+                <span id="cart-total-float" class="text-sm font-bold font-mono">Rp 0</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- CUSTOMIZER MODAL -->
+    <div id="customizer-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-[#121212] border-t gold-border/30 rounded-t-3xl p-8 shadow-2xl animate-fade">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 id="modal-item-name" class="text-2xl font-serif italic text-white">Item</h3>
+                    <p id="modal-item-cat" class="text-[10px] tracking-widest gold-text uppercase font-bold">Kategori</p>
+                </div>
+                <button onclick="closeModal()" class="p-2 bg-white/5 rounded-full text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex items-center justify-between bg-white/5 p-4 rounded-xl">
+                    <span class="text-[10px] tracking-[0.2em] uppercase text-gray-400 font-bold">Kuantitas</span>
+                    <div class="flex items-center gap-6">
+                        <button onclick="updateQty(-1)" class="w-8 h-8 border border-white/10 rounded-full gold-text flex items-center justify-center"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                        <span id="modal-qty" class="text-xl font-mono text-white">1</span>
+                        <button onclick="updateQty(1)" class="w-8 h-8 border border-white/10 rounded-full gold-text flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <div id="toppings-section">
+                    <p class="text-[10px] tracking-[0.2em] uppercase text-gray-500 mb-4 font-bold">Opsi Tambahan</p>
+                    <div id="toppings-list" class="space-y-3 max-h-48 overflow-y-auto pr-2">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </div>
+
+            <button id="add-to-cart-btn" class="w-full mt-10 py-5 gold-bg text-black text-[10px] font-bold tracking-[0.3em] flex justify-between px-8 items-center rounded-sm">
+                <span>KONFIRMASI</span>
+                <span id="modal-total-price" class="font-mono text-sm">Rp 0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- CHECKOUT VIEW -->
+    <section id="checkout-view" class="view-section min-h-screen p-8 pb-32 animate-fade">
+        <header class="flex items-center gap-4 mb-10">
+            <button onclick="navigateTo('menu-view')"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+            <h2 class="text-xl font-serif italic gold-text">Detail Pesanan</h2>
+        </header>
+
+        <div id="checkout-items" class="space-y-6 mb-12">
+            <!-- Diisi oleh JS -->
+        </div>
+
+        <div class="space-y-8">
+            <div>
+                <p class="text-[10px] tracking-widest uppercase text-gray-500 mb-4 font-bold">Metode Pembayaran</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-qris" onclick="setMethod('qris')" class="p-5 border border-white/5 flex flex-col items-center gap-2 rounded-xl transition-all">
+                        <i data-lucide="qr-code" class="w-6 h-6 gold-text"></i><span class="text-[9px] font-bold">QRIS</span>
+                    </button>
+                    <button id="btn-tunai" onclick="setMethod('tunai')" class="p-5 border border-white/5 flex flex-col items-center gap-2 rounded-xl transition-all">
+                        <i data-lucide="banknote" class="w-6 h-6 gold-text"></i><span class="text-[9px] font-bold">KASIR</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="qris-display" class="hidden bg-white p-8 flex flex-col items-center mt-8 rounded-2xl shadow-2xl animate-fade">
+            <i data-lucide="qr-code" class="w-40 h-40 text-black mb-4"></i>
+            <p id="qris-total" class="text-black font-mono font-bold text-lg">Rp 0</p>
+        </div>
+
+        <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-6 bg-black border-t border-white/5">
+            <button id="final-pay-btn" disabled onclick="processPayment()" class="w-full py-5 font-bold text-[10px] tracking-[0.4em] bg-gray-900 text-gray-700 rounded-sm transition-all">
+                BAYAR SEKARANG
+            </button>
+        </div>
+    </section>
+
+    <!-- SUCCESS VIEW -->
+    <section id="success-view" class="view-section min-h-screen flex flex-col items-center justify-center p-8 text-center animate-fade">
+        <div class="w-20 h-20 border gold-border rotate-45 flex items-center justify-center mb-12 gold-glow">
+            <i data-lucide="check" class="w-10 h-10 gold-text -rotate-45"></i>
+        </div>
+        <h2 class="text-3xl font-serif italic text-[#E5E1DA] mb-4">Terima Kasih</h2>
+        <p class="text-[10px] tracking-widest text-gray-500 uppercase leading-loose mb-12">Pesanan Anda sedang diproses untuk:<br><span id="success-meja" class="gold-text font-bold text-xs"></span></p>
+        <button onclick="location.reload()" class="text-[9px] font-bold gold-text border-b gold-border pb-1 tracking-widest uppercase hover:opacity-70 transition-opacity">Kembali ke Beranda</button>
+    </section>
+
+</div>
+
+<script>
+    // DATA APLIKASI
+    const SUITES = [
+        { id: 1, title: "Eiffel Rooftop", view: "Pemandangan Menara Eiffel.", image: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&q=80&w=800" },
+        { id: 2, title: "Riverside Deck", view: "Suasana tepi sungai Seine.", image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&q=80&w=800" },
+        { id: 3, title: "The Vault Lounge", view: "Eksklusivitas area bawah tanah.", image: "https://images.unsplash.com/photo-1560624052-449f5ddf0c31?auto=format&fit=crop&q=80&w=800" }
+    ];
+
+    const MENU = [
+        { id: 1, name: "Golden Saffron Croissant", category: "Bread", price: 45000, image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=400", desc: "Saffron asli & mentega premium." },
+        { id: 2, name: "Truffle Porcini Bun", category: "Pastry", price: 58000, image: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&q=80&w=400", desc: "Jamur porcini & minyak truffle." },
+        { id: 3, name: "Valrhona Ganache Twist", category: "Bread", price: 52000, image: "https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&q=80&w=400", desc: "Cokelat premium 70% kakao." },
+        { id: 4, name: "Gold Flaked Espresso", category: "Drink", price: 65000, image: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&q=80&w=400", desc: "Kopi arabika dengan emas 24k." }
+    ];
+
+    const TOPPINGS = {
+        Bread: [{id: 't1', name: 'Extra Butter', price: 12000}, {id: 't2', name: 'Raw Honey', price: 8000}],
+        Pastry: [{id: 't3', name: 'Clotted Cream', price: 15000}],
+        Drink: [{id: 't4', name: 'Gold Dust', price: 20000}, {id: 't5', name: 'Oat Milk', price: 10000}]
+    };
+
+    // STATE MANAGEMENT
+    let selectedSeats = [];
+    let cart = [];
+    let currentItem = null;
+    let currentQty = 1;
+    let selectedToppings = [];
+    let paymentMethod = null;
+
+    // HELPERS
+    function formatIDR(n) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n); }
+
+    // NAVIGATION
+    function navigateTo(id) {
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0,0);
+        
+        if (id === 'seat-view') renderSuites();
+        if (id === 'menu-view') renderMenu();
+        if (id === 'checkout-view') renderCheckout();
+    }
+
+    // SEAT LOGIC
+    function renderSuites() {
+        const container = document.getElementById('suites-container');
+        container.innerHTML = SUITES.map(s => `
+            <div onclick="toggleSeat(${s.id})" class="group relative h-56 overflow-hidden border transition-all duration-500 cursor-pointer ${selectedSeats.includes(s.id) ? 'gold-border' : 'border-white/10'}">
+                <img src="${s.image}" class="w-full h-full object-cover opacity-50 transition-transform duration-1000 group-hover:scale-110" />
+                <div class="absolute inset-0 p-6 flex flex-col justify-between bg-gradient-to-t from-black via-transparent to-transparent">
+                    <span class="text-[9px] font-bold tracking-widest px-2 py-1 border self-start ${selectedSeats.includes(s.id) ? 'gold-bg text-black' : 'text-white border-white/20'}">UNIT 0${s.id}</span>
+                    <div>
+                        <h3 class="text-2xl font-serif italic">${s.title}</h3>
+                        <p class="text-[10px] text-gray-400 mt-1">${s.view}</p>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        updateSeatButton();
+        lucide.createIcons();
+    }
+
+    function toggleSeat(id) {
+        selectedSeats.includes(id) ? selectedSeats = selectedSeats.filter(s => s !== id) : selectedSeats.push(id);
+        renderSuites();
+    }
+
+    function updateSeatButton() {
+        const btn = document.getElementById('confirm-seats-btn');
+        const active = selectedSeats.length > 0;
+        btn.disabled = !active;
+        btn.className = active ? 'w-full py-5 gold-bg text-black font-bold tracking-widest text-[10px]' : 'w-full py-5 bg-gray-900 text-gray-700 font-bold tracking-widest text-[10px]';
+    }
+
+    // MENU LOGIC
+    function renderMenu() {
+        const container = document.getElementById('menu-container');
+        const cats = [...new Set(MENU.map(m => m.category))];
+        
+        container.innerHTML = cats.map(cat => `
+            <div class="space-y-6">
+                <h4 class="text-[10px] font-bold tracking-[0.4em] uppercase gold-text border-l-2 gold-border pl-3">${cat}s</h4>
+                ${MENU.filter(m => m.category === cat).map(item => `
+                    <div class="flex gap-5 items-center border-b border-white/5 pb-8">
+                        <img src="${item.image}" class="w-24 h-24 object-cover rounded-sm border border-white/10" />
+                        <div class="flex-1">
+                            <h5 class="text-md font-serif italic">${item.name}</h5>
+                            <p class="text-[9px] text-gray-500 uppercase tracking-tighter mt-1">${item.desc}</p>
+                            <p class="font-mono text-xs gold-text mt-2 font-bold">${formatIDR(item.price)}</p>
+                        </div>
+                        <button onclick="openCustomizer(${item.id})" class="w-10 h-10 border border-white/10 rounded-full flex items-center justify-center text-gray-400 hover:gold-border hover:gold-text transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('')}
+            </div>
+        `).join('');
+        lucide.createIcons();
+        updateBadge();
+    }
+
+    function updateBadge() {
+        const badge = document.getElementById('cart-badge');
+        const float = document.getElementById('checkout-float-btn');
+        if (cart.length > 0) {
+            badge.innerText = cart.reduce((a,b) => a + b.qty, 0);
+            badge.classList.remove('hidden');
+            float.classList.remove('hidden');
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('cart-total-float').innerText = formatIDR(cart.reduce((a,b) => a + b.finalPrice, 0));
+        } else {
+            badge.classList.add('hidden');
+            float.classList.add('hidden');
+        }
+    }
+
+    // CUSTOMIZER LOGIC
+    function openCustomizer(id) {
+        currentItem = MENU.find(m => m.id === id);
+        currentQty = 1;
+        selectedToppings = [];
+        document.getElementById('modal-item-name').innerText = currentItem.name;
+        document.getElementById('modal-item-cat').innerText = currentItem.category;
+        document.getElementById('modal-qty').innerText = currentQty;
+        document.getElementById('customizer-modal').classList.remove('hidden');
+        renderToppings();
+        updateModalTotal();
+    }
+
+    function closeModal() { document.getElementById('customizer-modal').classList.add('hidden'); }
+
+    function renderToppings() {
+        const list = document.getElementById('toppings-list');
+        const options = TOPPINGS[currentItem.category] || [];
+        list.innerHTML = options.map(t => {
+            const isSelected = selectedToppings.find(s => s.id === t.id);
+            return `
+                <div onclick="toggleTop('${t.id}')" class="flex justify-between items-center p-4 border rounded-xl cursor-pointer transition-all ${isSelected ? 'gold-border bg-white/5' : 'border-white/5'}">
+                    <span class="text-sm font-medium">${t.name}</span>
+                    <span class="gold-text font-mono text-xs">+${formatIDR(t.price)}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function toggleTop(tid) {
+        const topping = TOPPINGS[currentItem.category].find(t => t.id === tid);
+        selectedToppings.find(s => s.id === tid) ? selectedToppings = selectedToppings.filter(s => s.id !== tid) : selectedToppings.push(topping);
+        renderToppings();
+        updateModalTotal();
+    }
+
+    function updateQty(v) {
+        currentQty = Math.max(1, currentQty + v);
+        document.getElementById('modal-qty').innerText = currentQty;
+        updateModalTotal();
+    }
+
+    function updateModalTotal() {
+        const toppingCost = selectedToppings.reduce((a,b) => a + b.price, 0);
+        const total = (currentItem.price + toppingCost) * currentQty;
+        document.getElementById('modal-total-price').innerText = formatIDR(total);
+        document.getElementById('add-to-cart-btn').onclick = () => {
+            cart.push({...currentItem, qty: currentQty, toppings: [...selectedToppings], finalPrice: total, cid: Date.now()});
+            closeModal();
+            updateBadge();
+        };
+    }
+
+    // CHECKOUT LOGIC
+    function renderCheckout() {
+        const container = document.getElementById('checkout-items');
+        if (cart.length === 0) {
+            container.innerHTML = `<p class="text-center text-gray-600 uppercase tracking-widest text-[10px] py-20">Tas Kosong</p>`;
+            return;
+        }
+        container.innerHTML = cart.map(i => `
+            <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                <div>
+                    <h6 class="text-[11px] font-bold uppercase tracking-wider">${i.name} <span class="gold-text ml-2">x${i.qty}</span></h6>
+                    <p class="text-[9px] text-gray-500 uppercase">${i.toppings.map(t => t.name).join(', ') || 'Original'}</p>
+                </div>
+                <p class="font-mono text-sm gold-text font-bold">${formatIDR(i.finalPrice)}</p>
+            </div>
+        `).join('');
+        updatePayStatus();
+        lucide.createIcons();
+    }
+
+    function setMethod(m) {
+        paymentMethod = m;
+        document.querySelectorAll('[id^="btn-"]').forEach(b => b.className = 'p-5 border border-white/5 flex flex-col items-center gap-2 rounded-xl transition-all');
+        document.getElementById(`btn-${m}`).className += ' gold-border bg-white/5';
+        document.getElementById('qris-display').classList.toggle('hidden', m !== 'qris');
+        if (m === 'qris') {
+            document.getElementById('qris-total').innerText = formatIDR(cart.reduce((a,b) => a + b.finalPrice, 0));
+        }
+        updatePayStatus();
+    }
+
+    function updatePayStatus() {
+        const total = cart.reduce((a,b) => a + b.finalPrice, 0);
+        const btn = document.getElementById('final-pay-btn');
+        const valid = paymentMethod && cart.length > 0;
+        btn.disabled = !valid;
+        btn.innerText = valid ? `PROSES ${formatIDR(total)}` : 'PILIH PEMBAYARAN';
+        btn.className = valid ? 'w-full py-5 gold-bg text-black font-bold tracking-widest text-[10px]' : 'w-full py-5 bg-gray-900 text-gray-700 font-bold tracking-widest text-[10px]';
+    }
+
+    function processPayment() {
+        const btn = document.getElementById('final-pay-btn');
+        btn.innerText = "MENGOTORISASI...";
+        btn.disabled = true;
+        setTimeout(() => {
+            const tableNames = selectedSeats.map(id => SUITES.find(s => s.id === id).title).join(', ');
+            document.getElementById('success-meja').innerText = tableNames;
+            navigateTo('success-view');
+            lucide.createIcons();
+        }, 1500);
+    }
+
+    // INIT
+    window.onload = () => lucide.createIcons();
+</script>
+
+</body>
+</html>
